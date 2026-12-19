@@ -376,7 +376,7 @@ fn scan_string(buffer: Bytes, start: Int, family: Int) -> Option[Int] = {
 type Packed = { flat: Bytes, start: List[Int], end: List[Int], head: List[Int], next: List[Int] }
 
 fn pack(spellings: List[String]) -> Packed = {
-  var flat = bytes.from_string("")
+  var flat: List[Int] = []
   var start: List[Int] = list.with_capacity(list.len(spellings))
   var end: List[Int] = list.with_capacity(list.len(spellings))
   var next: List[Int] = list.with_capacity(list.len(spellings))
@@ -386,10 +386,10 @@ fn pack(spellings: List[String]) -> Packed = {
   var idx = 0
   for spelling in spellings {
     let raw = bytes.from_string(spelling)
-    list.push(start, bytes.len(flat))
+    list.push(start, list.len(flat))
     var j = 0
-    while j < bytes.len(raw) { bytes.push(flat, (bytes.get(raw, j) ?? 0)); j = j + 1 }
-    list.push(end, bytes.len(flat))
+    while j < bytes.len(raw) { list.push(flat, (bytes.get(raw, j) ?? 0)); j = j + 1 }
+    list.push(end, list.len(flat))
     // onto the end of its first byte's chain, so spec order is kept
     let first = (bytes.get(raw, 0) ?? 0)
     let h = match list.get(head, first) { some(v) => v, none => -1 }
@@ -398,7 +398,7 @@ fn pack(spellings: List[String]) -> Packed = {
     list.push(next, -1)
     idx = idx + 1
   }
-  Packed { flat: flat, start: start, end: end, head: head, next: next }
+  Packed { flat: bytes.from_list(flat), start: start, end: end, head: head, next: next }
 }
 
 // The last member of the chain that starts at `from`.
